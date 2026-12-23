@@ -139,7 +139,10 @@ footer{border-top:1px solid var(--line);padding:25px 0 32px}
 .game-card:hover .game-arrow{background:#f3f3f3;color:#101010}
 .qa-badge{display:inline-flex;align-items:center;gap:9px;border:1px solid #4b463d;padding:8px 11px;color:#c4b99f;font:10px var(--mono);letter-spacing:.12em;text-transform:uppercase}
 .qa-badge i{width:6px;height:6px;border-radius:50%;background:#a9b88c;box-shadow:0 0 10px #a9b88c88}
-#qa,#experiences{scroll-margin-top:95px}
+#qa,#lead,#experiences{scroll-margin-top:95px}
+.lead-grid{grid-template-columns:repeat(3,1fr)}
+.lead-grid .work-item:last-child:nth-child(odd){grid-column:auto}
+@media(max-width:920px){.lead-grid{grid-template-columns:1fr}}
 @media(max-width:720px){
  .hero-layout{grid-template-columns:1fr;gap:35px}
  .hero-photo{width:min(42vw,150px);justify-self:start;grid-row:1}
@@ -273,6 +276,32 @@ section:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:no
 .socials{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:0}
 .socials .discord{margin-top:0;width:100%;justify-content:center;padding:12px 10px}
 .contact-right #discord-hint{line-height:1.7}
+/* QA lead flip cards */
+.roles-title{font-size:clamp(28px,3.6vw,42px);line-height:1.1;letter-spacing:-.05em;font-weight:400;text-align:center;margin:72px 0 28px;text-wrap:balance}
+.flip-grid{display:grid;grid-template-columns:repeat(2,minmax(0,370px));justify-content:center;gap:28px}
+.flip{position:relative;perspective:1400px;border-radius:2px;transition:opacity .8s,transform .35s}
+.flip-inner{display:grid;height:100%;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.flip.flipped .flip-inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;position:relative;min-width:0;border:1px solid #303030;background:#121212;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face[inert]{pointer-events:none}
+.flip:hover .face{border-color:#777}
+.flip .game-image img{transform:translate(var(--px,0px),var(--py,0px)) scale(var(--is,1))}
+.flip.tilt-on .game-image img{--is:1.09;filter:saturate(1.1)}
+.flip:before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(circle at var(--gx) var(--gy),rgba(255,255,255,.12),transparent 55%)}
+.flip.tilt-on:before{opacity:1}
+.flip-open{position:absolute;inset:0;width:100%;background:none;border:0;cursor:pointer;z-index:3}
+.flip-open:focus-visible,.flip-close:focus-visible{outline:2px solid #c4b99f;outline-offset:-4px}
+.face-back{transform:rotateY(180deg);display:flex;flex-direction:column;padding:28px;border-color:#4b463d;background:linear-gradient(150deg,#1d1a15,#111 65%);cursor:pointer}
+.face-back h3{font-size:26px;line-height:1.15;letter-spacing:-.04em;font-weight:400;margin:14px 0 8px}
+.role{font:11px/1.5 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#c4b99f;margin:0 0 16px;padding-bottom:16px;border-bottom:1px solid #34312c}
+.face-back ul{margin:0;padding:0;list-style:none}
+.face-back li{font-size:14px;line-height:1.7;color:#c4c4c4;padding:0 0 11px 18px;position:relative}
+.face-back li:before{content:"";position:absolute;left:0;top:10px;width:5px;height:5px;border-radius:50%;background:var(--gold)}
+.back-links{margin-top:auto;padding-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+.back-links a,.flip-close{border:1px solid #5b5549;border-radius:99px;padding:10px 13px;font:10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--text);background:none;cursor:pointer;transition:background .25s,color .25s}
+.back-links a:hover,.flip-close:hover{background:#f3f3f3;color:#101010}
+@media(max-width:920px){.flip-grid{grid-template-columns:minmax(0,370px)}}
+@media(max-width:380px){.face-back{padding:20px}.face-back li{font-size:13px}}
 </style>
 </head>
 <body>
@@ -280,7 +309,7 @@ section:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:no
   <div class="wrap nav">
     <a class="brand" href="#home" aria-label="Aterrador, home">ATERRADOR</a>
     <nav id="navigation" aria-label="Main navigation">
-      <a href="#qa">QA Testing</a><a href="#experiences">Experiences</a><a href="#reports">Reports</a><a href="#skills">Skills</a><a href="#translation">Translation</a><a href="#about">About</a><a href="#devices">Devices</a><a href="#contact">Contact</a>
+      <a href="#qa">QA Testing</a><a href="#lead">QA Lead</a><a href="#experiences">Experiences</a><a href="#reports">Reports</a><a href="#skills">Skills</a><a href="#translation">Translation</a><a href="#about">About</a><a href="#devices">Devices</a><a href="#contact">Contact</a>
     </nav>
     <a class="nav-cta" href="#contact">Let’s talk ↗</a>
     <button class="menu" id="menu" aria-label="Open menu" aria-expanded="false">MENU</button>
@@ -305,7 +334,7 @@ section:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:no
         <div class="hero-circle"><img src="data:image/jpeg;base64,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" alt="Aterrador’s avatar, a smiling pixel-art face"></div>
         <figcaption>ATERRADOR · QA TESTER</figcaption>
       </figure>
-      <div class="hero-index">7 SECTIONS · EN</div>
+      <div class="hero-index">9 SECTIONS · EN</div>
     </div>
   </section>
 
@@ -322,10 +351,59 @@ section:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:no
     </div>
   </section>
 
+  <section id="lead">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="section-label">02. QA LEADERSHIP</div>
+        <div><h2>Beyond finding bugs: leading the testing.</h2><p class="lead">As a QA Lead and QA Manager, I help coordinate testing efforts, keep a clear quality standard and support the testers who are starting out.</p></div>
+      </div>
+      <div class="work-grid lead-grid reveal">
+        <article class="work-item"><div class="work-num">01. COORDINATION</div><h3>Organising the testing</h3><p>I help coordinate testing efforts and support efficient team delivery, refining testing workflows along the way.</p></article>
+        <article class="work-item"><div class="work-num">02. STANDARDS</div><h3>A clear quality bar</h3><p>I work to keep a consistent quality standard, so every game meets its community’s expectations.</p></article>
+        <article class="work-item"><div class="work-num">03. MENTORING</div><h3>Supporting new testers</h3><p>I dedicate part of my time to mentoring new QA testers, helping them build strong foundations as they enter the field.</p></article>
+      </div>
+      <h3 class="roles-title reveal">Lead Experiences. Click a card.</h3>
+      <div class="flip-grid">
+        <article class="flip reveal" data-place="80943018226476" data-universe="9663757076">
+          <div class="flip-inner">
+            <div class="face face-front">
+              <div class="game-image"><img src="https://tr.rbxcdn.com/180DAY-8cadaba34bb5eb5e85296954eda4b54e/512/512/Image/Png/noFilter" alt="Cover image for Catch Bugs!" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="game-info"><div><h3>Catch Bugs!</h3><p>QA LEAD · LEAD BALANCER</p><div class="game-stats" aria-label="Roblox stats"><span class="stat"><b data-stat="visits">—</b><i>Visits</i></span><span class="stat"><b data-stat="favorites">—</b><i>Favorites</i></span><span class="stat"><b data-stat="likes">—</b><i>Likes</i></span></div></div><span class="game-arrow" aria-hidden="true">↻</span></div>
+              <button class="flip-open" type="button" aria-label="See my role in Catch Bugs!"></button>
+            </div>
+            <div class="face face-back" inert>
+              <span class="meta">MY ROLE</span>
+              <h3>Catch Bugs!</h3>
+              <p class="role">QA Lead &amp; Lead Balancer</p>
+              <ul><li>Tracked the bugs reported by testers.</li><li>Assigned each one a severity and logged it on our reporting website.</li><li>As Lead Balancer, owned prices, difficulty and upgrades together with members of the development team.</li></ul>
+              <div class="back-links"><a href="https://www.roblox.com/games/80943018226476/Catch-Bugs" target="_blank" rel="noopener noreferrer">Play ↗</a><a href="https://discord.com/invite/2uh2yp2S3D" target="_blank" rel="noopener noreferrer">Discord ↗</a><button class="flip-close" type="button">Flip back ↻</button></div>
+            </div>
+          </div>
+        </article>
+        <article class="flip reveal" data-place="76059555697165" data-universe="6605436127">
+          <div class="flip-inner">
+            <div class="face face-front">
+              <div class="game-image"><img src="https://tr.rbxcdn.com/180DAY-3b8775124890a1507d3049aa6890da47/512/512/Image/Png/noFilter" alt="Cover image for Slime Era: Mining Simulator RPG" decoding="async" referrerpolicy="no-referrer"></div>
+              <div class="game-info"><div><h3>Slime Era: Mining Simulator RPG</h3><p>SLIMERA · QA MANAGER</p><div class="game-stats" aria-label="Roblox stats"><span class="stat"><b data-stat="visits">—</b><i>Visits</i></span><span class="stat"><b data-stat="favorites">—</b><i>Favorites</i></span><span class="stat"><b data-stat="likes">—</b><i>Likes</i></span></div></div><span class="game-arrow" aria-hidden="true">↻</span></div>
+              <button class="flip-open" type="button" aria-label="See my role in Slime Era: Mining Simulator RPG"></button>
+            </div>
+            <div class="face face-back" inert>
+              <span class="meta">MY ROLE</span>
+              <h3>Slime Era: Mining Simulator RPG</h3>
+              <p class="role">QA Manager</p>
+              <ul><li>Briefed testers on every update and what needed testing.</li><li>Bridged the QA Lead, QA testers and developers.</li><li>Built tracking documents to follow tester activity and inform promotions and demotions.</li></ul>
+              <div class="back-links"><a href="https://www.roblox.com/games/76059555697165/Slime-Era-Mining-Simulator-RPG" target="_blank" rel="noopener noreferrer">Play ↗</a><a href="https://discord.com/invite/p5uSn4d8eT" target="_blank" rel="noopener noreferrer">Discord ↗</a><button class="flip-close" type="button">Flip back ↻</button></div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
   <section id="experiences">
     <div class="wrap">
       <div class="section-head reveal">
-        <div class="section-label">02. ROBLOX EXPERIENCE</div>
+        <div class="section-label">03. ROBLOX EXPERIENCE</div>
         <div><h2>Unique Experiences Tested.</h2><p class="lead">A selection of games I have worked on as a QA Tester. Select a card to visit the experience on Roblox.</p></div>
       </div>
       <div class="games-grid">
@@ -348,7 +426,7 @@ section:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:no
   <section id="reports">
     <div class="wrap">
       <div class="section-head reveal">
-        <div class="section-label">03. REPORT EXAMPLE</div>
+        <div class="section-label">04. REPORT EXAMPLE</div>
         <div><h2>A picture is worth a thousand words.</h2><p class="lead">Want to see how I document issues? Take a look at an example of one of my reports, created in Notion.</p></div>
       </div>
       <a class="report-showcase reveal" href="https://app.notion.com/p/Put-Out-Every-Fire-4399a85c0ab080f690bee853e43d3072?source=copy_link" target="_blank" rel="noopener noreferrer" aria-label="Open an example QA report in Notion in a new tab">
@@ -363,7 +441,7 @@ section:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:no
   <section id="skills">
     <div class="wrap">
       <div class="section-head reveal">
-        <div class="section-label">04. SKILLS</div>
+        <div class="section-label">05. SKILLS</div>
         <div><h2>What I bring to a project.</h2><p class="lead">QA Testing comes first, supported by translation, community involvement, and clear communication. You will also find the tools I use.</p></div>
       </div>
       <div class="work-grid reveal">
@@ -383,7 +461,7 @@ section:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:no
   <section id="translation">
     <div class="wrap">
       <div class="section-head reveal">
-        <div class="section-label">05. TRANSLATION</div>
+        <div class="section-label">06. TRANSLATION</div>
         <div><h2>I also volunteer with language and communities.</h2><p class="lead">Translation is about more than changing words. It’s about preserving meaning, tone, and intent.</p></div>
       </div>
       <article class="translation reveal">
@@ -401,7 +479,7 @@ section:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:no
   <section id="about">
     <div class="wrap">
       <div class="section-head reveal">
-        <div class="section-label">06. ABOUT</div>
+        <div class="section-label">07. ABOUT</div>
         <div><h2>One profile, different ways to create.</h2><p class="lead">Hello, you can call me Polarzzini, also known as Aterrador. I am a QA Lead and Tester focused on video game quality assurance.</p></div>
       </div>
       <div class="about-grid reveal">
@@ -412,7 +490,6 @@ section:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:no
         <article class="work-item"><div class="work-num">01. EXPERIENCE</div><h3>2+ Years in QA</h3><p>I have over two years of experience ensuring product quality, refining testing workflows, and supporting efficient team delivery.</p></article>
         <article class="work-item"><div class="work-num">02. LANGUAGES</div><h3>English &amp; Spanish</h3><p>I’m fluent in both English and Spanish <em>(native Spanish speaker)</em>, allowing me to collaborate smoothly in diverse environments.</p></article>
         <article class="work-item"><div class="work-num">03. CONFIDENTIALITY</div><h3>Able to Sign NDAs</h3><p>As a legal adult, I am fully able to sign NDAs and handle sensitive information responsibly.</p></article>
-        <article class="work-item"><div class="work-num">04. MENTORING</div><h3>Supporting New Testers</h3><p>I also dedicate part of my time to mentoring new QA testers, helping them build strong foundations as they enter the field.</p></article>
       </div>
     </div>
   </section>
@@ -420,7 +497,7 @@ section:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:no
   <section id="devices">
     <div class="wrap">
       <div class="section-head reveal">
-        <div class="section-label">07. DEVICES</div>
+        <div class="section-label">08. DEVICES</div>
         <div><h2>Every screen, every player.</h2><p class="lead">Roblox runs everywhere, so I test everywhere: from desktop to mobile. Hover over or tap a device to see what I look for on it.</p></div>
       </div>
       <ul class="devices reveal" aria-label="Devices I play on">
@@ -441,7 +518,7 @@ section:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:no
 
   <section id="contact">
     <div class="wrap contact reveal">
-      <div><div class="section-label" style="margin-bottom:24px">08. CONTACT</div><h2>Have something<br>in mind?</h2><p class="lead">I’m open to new projects, collaborations, and conversations.</p></div>
+      <div><div class="section-label" style="margin-bottom:24px">09. CONTACT</div><h2>Have something<br>in mind?</h2><p class="lead">I’m open to new projects, collaborations, and conversations.</p></div>
       <div class="contact-right"><small>GET IN TOUCH</small><a class="btn primary" href="mailto:aterradorqa@gmail.com">Contact me <span>↗</span></a><span class="meta">aterradorqa@gmail.com</span><div class="socials"><button class="discord" type="button" id="discord" aria-label="Copy Discord username mapanuevo"><svg aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg><span>mapanuevo</span></button><a class="discord roblox" id="roblox" href="https://www.roblox.com/users/1458169199/profile" target="_blank" rel="noopener noreferrer" aria-label="Open Polarzzini's Roblox profile"><svg aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18.926 23.998 0 18.892 5.075.002 24 5.108ZM15.348 10.09l-5.282-1.453-1.414 5.273 5.282 1.453 1.414-5.273Z"/></svg><span>Polarzzini</span></a></div></div>
     </div>
   </section>
@@ -467,7 +544,7 @@ if(!reduce&&'IntersectionObserver'in window){const io=new IntersectionObserver(e
 (function(){
  if(reduce||!window.matchMedia('(hover:hover) and (pointer:fine)').matches)return;
  const MAX=9;
- document.querySelectorAll('.game-card,.device').forEach(el=>{
+ document.querySelectorAll('.game-card,.device,.flip').forEach(el=>{
   el.classList.add('tilt');let t;
   el.addEventListener('pointerenter',()=>{clearTimeout(t);el.classList.add('tilt-on');el.style.transition='transform .12s ease-out,opacity .8s,border-color .35s,background .35s'});
   el.addEventListener('pointermove',e=>{
@@ -488,11 +565,11 @@ if(!reduce&&'IntersectionObserver'in window){const io=new IntersectionObserver(e
 
 /* Roblox stats + icons: built-in values (Dec 2026) refreshed live when possible */
 (function(){
- const cards=[...document.querySelectorAll('.game-card[data-place]')];
+ const cards=[...document.querySelectorAll('[data-place]')];
  const KEY='aterrador-roblox-stats-v2';
  const BASE={'15101393044':{visits:11521945333,favorites:7952454,likes:4131146},'8511615377':{visits:319460327,favorites:606460,likes:144219},'127794225497302':{visits:88350981,favorites:420318,likes:230338}};
  const fmt=n=>{n=Number(n);if(!isFinite(n))return '—';
-  for(const [v,s] of [[1e9,'B'],[1e6,'M'],[1e3,'K']]){if(n>=v){const x=n/v;return (x>=100?x.toFixed(0):x>=10?x.toFixed(1):x.toFixed(2)).replace(/\.?0+$/,'')+s}}
+  for(const [v,s] of [[1e9,'B'],[1e6,'M'],[1e3,'K']]){if(n>=v){const x=n/v;return (x>=100?x.toFixed(0):x>=10?x.toFixed(1):x.toFixed(2)).replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'')+s}}
   return String(n)};
  const paint=(card,s)=>{if(!s)return;['visits','favorites','likes'].forEach(k=>{const b=card.querySelector('[data-stat="'+k+'"]');if(b&&s[k]!=null){b.textContent=fmt(s[k]);b.title=Number(s[k]).toLocaleString('en-US')}})};
  let cache={};try{cache=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
@@ -523,6 +600,18 @@ if(!reduce&&'IntersectionObserver'in window){const io=new IntersectionObserver(e
   try{localStorage.setItem(KEY,JSON.stringify(cache))}catch(e){}
  });
 })();
+
+/* Flip cards */
+document.querySelectorAll('.flip').forEach(card=>{
+ const front=card.querySelector('.face-front'),back=card.querySelector('.face-back'),open=card.querySelector('.flip-open'),close=card.querySelector('.flip-close');
+ const set=(on,focus)=>{card.classList.toggle('flipped',on);front.inert=on;back.inert=!on;if(focus)(on?close:open).focus({preventScroll:true})};
+ open.addEventListener('click',e=>set(true,e.detail===0));
+ back.addEventListener('click',e=>{if(!e.target.closest('a'))set(false,e.detail===0)});
+ card.addEventListener('keydown',e=>{if(e.key==='Escape')set(false,true)});
+});
+
+/* Section counter */
+document.querySelector('.hero-index').textContent=document.querySelectorAll('main section[id]').length+' SECTIONS · EN';
 
 /* Devices info */
 (function(){
